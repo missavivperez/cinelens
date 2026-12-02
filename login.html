@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineLens · Sign in</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Design tokens (change colors here) ---------- */
+:root{
+  --bg:#fafaf8; --fg:#111; --mut:#6b6b66; --card:#fff; --line:#e6e5e0; --soft:#f0efeb;
+  --btn:#0a0a0a; --btnf:#fff; --ac:#4338ca; --act:#eeedff; --red:#b3261e; --grn:#1f7a46;
+}
+/* Dark mode only when the user picks it with the toggle button */
+:root[data-theme="dark"]{
+  --bg:#121211;--fg:#f2f1ec;--mut:#a09f98;--card:#1b1b19;--line:#2e2e2b;--soft:#242422;
+  --btn:#f2f1ec;--btnf:#111;--ac:#a5a0ff;--act:#26244f;--red:#ff8a80;--grn:#6fd49a
+}
+.theme{width:38px;height:38px;display:inline-grid;place-items:center;padding:0;vertical-align:middle;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:50%;cursor:pointer;transition:background .15s,transform .1s}
+.theme:hover{background:var(--soft)}
+.theme:active{transform:scale(.96)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 380px at 50% -90px,var(--act),transparent) no-repeat,var(--bg);
+  color:var(--fg);font:15px/1.5 'DM Sans',system-ui,sans-serif}
+h1,h2,.logo{font-family:'Playfair Display',Georgia,serif;font-weight:500;margin:0}
+a{color:var(--ac)} [hidden]{display:none!important}
+.mut{color:var(--mut)}
+
+/* ---------- Layout ---------- */
+header{display:flex;justify-content:space-between;align-items:center;max-width:1120px;margin:0 auto;padding:18px 20px}
+.logo{font-size:22px;text-decoration:none;color:var(--fg)}
+.logo:after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-left:3px}
+.back{font-size:13px;color:var(--mut);text-decoration:none}
+main{max-width:640px;margin:0 auto;padding:20px 20px 60px}
+.head{text-align:center;margin:18px 0 26px}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:500}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.1;letter-spacing:-.02em;margin-top:8px}
+h1 em{color:var(--ac)}
+.head p{max-width:420px;margin:10px auto 0;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:32px;box-shadow:0 24px 60px #0000000f}
+.login{max-width:440px;margin:0 auto}
+
+/* ---------- Form fields ---------- */
+.f{margin-top:16px}
+label{display:block;font-size:12px;font-weight:500;margin-bottom:6px}
+label small{color:var(--mut);font-weight:400}
+.in{position:relative}
+input,select{width:100%;font:inherit;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--fg);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--act);background:var(--card)}
+.in input{padding-right:48px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);cursor:pointer;padding:8px;border-radius:99px}
+.eye:hover{color:var(--fg)}
+.err{display:block;min-height:0;font-size:12px;color:var(--red);margin-top:5px}
+.f.bad input,.f.bad select,.f.bad .drop{border-color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.two,.three{grid-template-columns:1fr}.card{padding:24px 20px}}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:400;margin:0}
+.check input{width:auto;margin-top:3px;accent-color:var(--ac)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px}
+
+/* ---------- Buttons ---------- */
+.btn{font:inherit;font-weight:500;font-size:14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:13px 24px;cursor:pointer;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.p{background:var(--btn);color:var(--btnf);border-color:var(--btn)}
+.btn.p:hover{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.full{width:100%;margin-top:22px}
+.btn:disabled{opacity:.6;cursor:wait}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.alert{padding:12px 16px;border-radius:14px;font-size:13px;margin-bottom:6px;border:1px solid var(--red);color:var(--red)}
+.alert.ok{border-color:var(--grn);color:var(--grn)}
+.foot{text-align:center;margin:24px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+
+/* ---------- Sign-up stepper ---------- */
+.steps{display:flex;gap:8px;margin-bottom:24px}
+.steps li{flex:1;list-style:none;font-size:12px;color:var(--mut)}
+.steps{padding:0}
+.steps li i{display:block;height:4px;border-radius:9px;background:var(--line);margin-bottom:8px;transition:background .2s}
+.steps li.on i,.steps li.done i{background:var(--ac)}
+.steps li.on{color:var(--fg);font-weight:500}
+.step h2{font-size:26px}.step>p{margin:4px 0 0;color:var(--mut)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px}
+.nav .btn.p{margin-left:auto}
+
+/* ---------- Password strength ---------- */
+.meter{height:5px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:9px;transition:width .25s,background .25s}
+.hint{font-size:12px;color:var(--mut);margin-top:5px}
+
+/* ---------- Photo upload ---------- */
+.drop{display:grid;place-items:center;text-align:center;gap:4px;padding:22px 14px;border:1.5px dashed var(--line);border-radius:18px;background:var(--soft);cursor:pointer;min-height:150px;position:relative;overflow:hidden;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--ac);background:var(--act)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop .cap{position:relative;z-index:1}
+.drop.has .cap{position:absolute;bottom:8px;left:8px;right:8px;background:var(--card);border-radius:10px;padding:4px 10px;font-size:12px}
+.drop svg{color:var(--mut)}
+.done-box{text-align:center;padding:10px 0}
+.done-box h2{font-size:28px;margin:12px 0 6px}
+.tick{width:56px;height:56px;border-radius:50%;background:var(--act);color:var(--ac);display:grid;place-items:center;margin:0 auto}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">CineLens</a>
+  <div>
+    <button type="button" class="theme" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    <a class="back" href="index.html" style="margin-left:14px">Back to browsing</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================ LOGIN ============================ -->
+<section id="login">
+  <div class="head">
+    <div class="eyebrow">CineLens · Rent, lend, borrow</div>
+    <h1>Welcome back to <em>CineLens.</em></h1>
+    <p>One sign in for everyone: renters, lenders, staff and admin.</p>
+  </div>
+
+  <form class="card login" id="loginForm" novalidate>
+    <div id="loginAlert" role="alert"></div>
+
+    <div class="f">
+      <label for="le">Email address</label>
+      <input id="le" name="email" type="email" autocomplete="email" placeholder="you@production.com" required>
+      <span class="err"></span>
+    </div>
+
+    <div class="f">
+      <label for="lp">Password</label>
+      <div class="in">
+        <input id="lp" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <button type="button" class="eye" aria-label="Show password">Show</button>
+      </div>
+      <span class="err"></span>
+    </div>
+
+    <div class="row">
+      <label class="check"><input type="checkbox" name="remember" checked> Keep me signed in</label>
+      <a href="#" onclick="alert('To reset your password, contact CineLens staff. They can give you a temporary password.');return false">Forgot password?</a>
+    </div>
+
+    <button class="btn p full" type="submit">Sign in</button>
+    <p class="foot">New to CineLens? <a href="#signup">Create an account</a></p>
+  </form>
+</section>
+
+<!-- ========================== CREATE ACCOUNT ========================== -->
+<section id="signup" hidden>
+  <div class="head">
+    <div class="eyebrow">CineLens · Your next production starts here</div>
+    <h1>Create your <em>account.</em></h1>
+    <p>Rent and lend with the same account. Staff verify your ID before you can rent.</p>
+  </div>
+
+  <form class="card" id="su" novalidate>
+    <ol class="steps" aria-label="Progress">
+      <li><i></i>About you</li>
+      <li><i></i>Your account</li>
+      <li><i></i>Verify ID</li>
+    </ol>
+    <div id="suAlert" role="alert"></div>
+
+    <!-- Step 1 -->
+    <div class="step">
+      <h2>About you</h2><p>Use your name exactly as it appears on your ID.</p>
+      <div class="three">
+        <div class="f"><label for="fn">First name</label><input id="fn" name="first_name" autocomplete="given-name" required><span class="err"></span></div>
+        <div class="f"><label for="mn">Middle name <small>(optional)</small></label><input id="mn" name="middle_name" autocomplete="additional-name"><span class="err"></span></div>
+        <div class="f"><label for="ln">Last name</label><input id="ln" name="last_name" autocomplete="family-name" required><span class="err"></span></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="dob">Date of birth</label><input id="dob" name="birth_date" type="date" autocomplete="bday" required><span class="err"></span></div>
+        <div class="f"><label for="gd">Gender <small>(optional)</small></label>
+          <select id="gd" name="gender">
+            <option value="prefer_not_to_say">Prefer not to say</option><option value="female">Female</option>
+            <option value="male">Male</option><option value="non_binary">Non-binary</option><option value="other">Other</option>
+          </select><span class="err"></span></div>
+      </div>
+      <div class="f"><label for="ph">Contact number</label><input id="ph" name="contact_number" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX" required><span class="err"></span></div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" hidden>
+      <h2>Your account</h2><p>How you will sign in, and who we can reach in an emergency.</p>
+      <div class="f"><label for="em">Email address</label><input id="em" name="email" type="email" autocomplete="email" placeholder="you@production.com" required><span class="err"></span></div>
+      <div class="two">
+        <div class="f"><label for="pw">Password</label>
+          <div class="in"><input id="pw" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required><button type="button" class="eye" aria-label="Show password">Show</button></div>
+          <div class="meter"><i id="bar"></i></div><div class="hint" id="strength">Use letters and numbers.</div><span class="err"></span></div>
+        <div class="f"><label for="pw2">Confirm password</label>
+          <div class="in"><input id="pw2" name="confirm" type="password" autocomplete="new-password" placeholder="Repeat password" required><button type="button" class="eye" aria-label="Show password">Show</button></div>
+          <span class="err"></span></div>
+      </div>
+      <div class="f"><label for="ad">Home address</label><input id="ad" name="address" autocomplete="street-address" required><span class="err"></span></div>
+      <div class="two">
+        <div class="f"><label for="en">Emergency contact name</label><input id="en" name="emergency_name" required><span class="err"></span></div>
+        <div class="f"><label for="ec">Emergency contact number</label><input id="ec" name="emergency_contact" type="tel" required><span class="err"></span></div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" hidden>
+      <h2>Verify your identity</h2><p>This protects lenders and renters. Only CineLens staff can see these photos.</p>
+      <div class="two">
+        <div class="f"><label for="it">Valid ID type</label>
+          <select id="it" name="id_type"><option>Driver’s license</option><option>Passport</option><option>National ID (PhilSys)</option><option>UMID</option><option>Student ID</option></select><span class="err"></span></div>
+        <div class="f"><label for="in">ID number</label><input id="in" name="id_number" required><span class="err"></span></div>
+      </div>
+      <div class="two">
+        <div class="f"><label>Photo of your valid ID</label>
+          <label class="drop"><input type="file" name="id_photo" accept="image/*">
+            <span class="cap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16c.6-1.5 1.7-2 3-2s2.4.5 3 2"/></svg><br><b>Upload ID photo</b><br><small class="mut">JPG or PNG, up to 5 MB</small></span></label>
+          <span class="err"></span></div>
+        <div class="f"><label>Selfie holding your ID</label>
+          <label class="drop"><input type="file" name="selfie_photo" accept="image/*">
+            <span class="cap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><br><b>Upload selfie</b><br><small class="mut">Face and ID clearly visible</small></span></label>
+          <span class="err"></span></div>
+      </div>
+      <div class="f"><label class="check"><input type="checkbox" name="terms"> <span>I agree to the <a href="#" onclick="return false">Terms</a>, <a href="#" onclick="return false">Privacy Policy</a> and the rental, late-fee and damage rules.</span></label><span class="err"></span></div>
+    </div>
+
+    <div class="nav">
+      <button type="button" class="btn" id="back" hidden>Back</button>
+      <button type="button" class="btn p" id="next">Continue</button>
+      <button type="submit" class="btn p" id="create" hidden>Create account</button>
+    </div>
+    <p class="foot">Already have an account? <a href="#login">Sign in</a></p>
+  </form>
+
+  <div class="card" id="suDone" hidden>
+    <div class="done-box">
+      <div class="tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+      <h2>You’re all set</h2>
+      <p class="mut">Your account is created. Staff will verify your ID, and you can rent once it is approved. You can browse cameras in the meantime.</p>
+      <a class="btn p" href="#login" style="display:inline-block;text-decoration:none;margin-top:12px">Go to sign in</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* =============== SETTINGS =============== */
+const DEMO = false;                       // set to false when your PHP endpoints are ready
+const API = { login: 'api/login.php', signup: 'api/signup.php' };
+const AFTER_LOGIN = 'index.html';    // where to go after a successful sign in
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* =============== THEME TOGGLE (light by default, user can switch) =============== */
+const themeBtn = $('#themeBtn');
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('theme', t); } catch (e) {}
+};
+setTheme(document.documentElement.dataset.theme);
+themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+/* =============== ROUTING (#login / #signup) =============== */
+function route() {
+  const signup = location.hash === '#signup';
+  $('#login').hidden = signup; $('#signup').hidden = !signup;
+  document.title = signup ? 'CineLens · Create account' : 'CineLens · Sign in';
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route); route();
+
+/* =============== VALIDATION =============== */
+function problem(el) {
+  const v = el.value.trim(), n = el.name;
+  if (el.type === 'file') return !el.files.length ? 'Please upload a photo.' : el.files[0].size > 5e6 ? 'Image must be under 5 MB.' : '';
+  if (el.type === 'checkbox') return el.checked ? '' : 'Please accept to continue.';
+  if (el.required && !v) return 'This field is required.';
+  if (!v) return '';
+  if (n === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'Enter a valid email address.';
+  if (/contact/.test(n) && !/^[0-9+\s-]{10,15}$/.test(v)) return 'Enter a valid phone number.';
+  if (n === 'birth_date' && (Date.now() - new Date(v)) / 315576e5 < 18) return 'You must be 18 or older.';
+  if (n === 'password' && $('#su').contains(el) && (v.length < 8 || !/[a-z]/i.test(v) || !/\d/.test(v))) return 'Use 8+ characters with letters and numbers.';
+  if (n === 'confirm' && v !== $('#pw').value) return 'Passwords do not match.';
+  return '';
+}
+function show(el, msg) {
+  const f = el.closest('.f'); if (!f) return;
+  f.classList.toggle('bad', !!msg);
+  f.querySelector('.err').textContent = msg; el.setAttribute('aria-invalid', !!msg);
+}
+function validate(scope) {
+  let first = null;
+  $$('input[name],select[name]', scope).forEach(el => {
+    const m = problem(el); show(el, m); if (m && !first) first = el;
+  });
+  if (first) first.focus();
+  return !first;
+}
+// live feedback: clear the error as soon as the field becomes valid, re-check on blur
+document.addEventListener('input', e => { const el = e.target; if (el.closest('.f.bad') && !problem(el)) show(el, ''); });
+document.addEventListener('focusout', e => { const el = e.target; if (el.name && el.value && el.closest('.f')) show(el, problem(el)); });
+
+/* =============== SHOW / HIDE PASSWORD =============== */
+$$('.eye').forEach(b => b.addEventListener('click', () => {
+  const i = b.parentElement.querySelector('input'), on = i.type === 'password';
+  i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show';
+  b.setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+}));
+
+/* =============== PASSWORD STRENGTH =============== */
+$('#pw').addEventListener('input', e => {
+  const v = e.target.value;
+  const score = (v.length >= 8) + (/[a-z]/.test(v) && /[A-Z]/.test(v)) + /\d/.test(v) + /[^A-Za-z0-9]/.test(v) + (v.length >= 12);
+  const L = [['Too short', 'var(--red)'], ['Weak', 'var(--red)'], ['Fair', '#d99a00'], ['Good', 'var(--grn)'], ['Strong', 'var(--grn)'], ['Strong', 'var(--grn)']][v ? score : 0];
+  $('#bar').style.width = v ? Math.max(score, 1) * 20 + '%' : '0'; $('#bar').style.background = L[1];
+  $('#strength').textContent = v ? L[0] : 'Use letters and numbers.';
+});
+
+/* =============== PHOTO UPLOADS (preview + drag and drop) =============== */
+$$('.drop').forEach(box => {
+  const input = $('input', box), cap = $('.cap', box);
+  const original = cap.innerHTML;
+  const render = () => {
+    const file = input.files[0]; $('img', box)?.remove();
+    if (!file) { box.classList.remove('has'); cap.innerHTML = original; return; }
+    const img = new Image(); img.alt = 'Preview'; img.src = URL.createObjectURL(file); box.prepend(img);
+    box.classList.add('has'); cap.innerHTML = '<b>' + file.name.replace(/[<>&]/g, '') + '</b> · tap to change';
+    show(input, problem(input));
+  };
+  input.addEventListener('change', render);
+  ['dragover', 'dragenter'].forEach(t => box.addEventListener(t, e => { e.preventDefault(); box.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => box.addEventListener(t, () => box.classList.remove('over')));
+  box.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; render(); } });
+});
+
+/* =============== SIGN-UP STEPPER =============== */
+const steps = $$('#su .step'), dots = $$('.steps li'); let cur = 0;
+function go(n) {
+  cur = n;
+  steps.forEach((s, i) => s.hidden = i !== n);
+  dots.forEach((d, i) => { d.classList.toggle('on', i === n); d.classList.toggle('done', i < n); });
+  $('#back').hidden = n === 0; $('#next').hidden = n === steps.length - 1; $('#create').hidden = n !== steps.length - 1;
+  $('#su').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('#next').onclick = () => { if (validate(steps[cur])) go(cur + 1); };
+$('#back').onclick = () => go(cur - 1);
+go(0);
+
+/* =============== SUBMIT =============== */
+async function send(url, form) {
+  if (DEMO) { await new Promise(r => setTimeout(r, 900)); return { ok: true }; }
+  const res = await fetch(url, { method: 'POST', body: new FormData(form) });  // PHP reads $_POST and $_FILES
+  return res.json();                                                          // expected: { ok:true } or { ok:false, error:"..." }
+}
+function busy(btn, on, label) { btn.disabled = on; btn.innerHTML = on ? '<span class="spin"></span>' + label : label; }
+const note = (el, text, ok) => el.innerHTML = text ? '<div class="alert' + (ok ? ' ok' : '') + '">' + text + '</div>' : '';
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); note($('#loginAlert'), '');
+  if (!validate(e.target)) return;
+  const btn = $('button[type=submit]', e.target); busy(btn, true, 'Signing in');
+  try {
+    const r = await send(API.login, e.target);
+    if (r.ok) { note($('#loginAlert'), DEMO ? 'Signed in (demo). Redirect goes to ' + AFTER_LOGIN + '.' : 'Signed in. Redirecting…', true); if (!DEMO) location.href = r.redirect || AFTER_LOGIN; }
+    else note($('#loginAlert'), r.error || 'Email or password is incorrect.');
+  } catch { note($('#loginAlert'), 'Something went wrong. Please try again.'); }
+  busy(btn, false, 'Sign in');
+});
+
+$('#su').addEventListener('submit', async e => {
+  e.preventDefault(); note($('#suAlert'), '');
+  for (let i = 0; i < steps.length; i++) if (!validate(steps[i])) { go(i); return; }
+  const btn = $('#create'); busy(btn, true, 'Creating account');
+  try {
+    const r = await send(API.signup, e.target);
+    if (r.ok) { $('#su').hidden = true; $('#suDone').hidden = false; }
+    else note($('#suAlert'), r.error || 'We could not create your account.');
+  } catch { note($('#suAlert'), 'Something went wrong. Please try again.'); }
+  busy(btn, false, 'Create account');
+});
+</script>
+</body>
+</html>

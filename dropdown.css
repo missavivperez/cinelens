@@ -1,0 +1,25 @@
+/* ===== Custom dropdowns (built by dropdown.js; the real <select> stays hidden inside) ===== */
+.cs{position:relative;display:block}
+.cs.inl{display:inline-block}
+.bar .cs{min-width:200px}
+.cs-native{position:absolute!important;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.cs-btn{width:100%;font:inherit;font-weight:500;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer;
+  transition:border-color .15s,box-shadow .15s,background-color .15s}
+.cs-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-btn svg{flex:none;color:var(--mut);transition:transform .2s}
+.cs-btn:hover{border-color:var(--acb)}
+.cs.open .cs-btn,.cs-btn:focus-visible{border-color:var(--acb);box-shadow:0 0 0 3px var(--act);background:var(--card);outline:none}
+.cs.open .cs-btn svg{transform:rotate(180deg);color:var(--ac)}
+.cs-list{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:260px;overflow:auto;margin:0;padding:6px;list-style:none;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px #0000002e;z-index:80;display:none}
+.cs.open .cs-list{display:block;animation:csin .14s ease-out}
+.cs.up .cs-list{top:auto;bottom:calc(100% + 6px)}
+.cs-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;color:var(--fg)}
+.cs-list li.act{background:var(--soft)}
+.cs-list li[aria-selected=true]{background:var(--act);color:var(--ac);font-weight:500}
+.cs-list li[aria-selected=true]:after{content:'';flex:none;width:6px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 4px 0 0}
+.cs-list li[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.bar .cs-btn{border-radius:99px;padding:11px 20px}
+@keyframes csin{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.cs-list{animation:none!important}.cs-btn,.cs-btn svg{transition:none}}
